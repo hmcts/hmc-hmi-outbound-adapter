@@ -81,12 +81,4 @@
   <suppress>
     <cve>CVE-2026-47889</cve>
   </suppress>
-  <suppress>
-    <notes><![CDATA[
-        Temporary Suppression
-        file name: angus-activation-2.0.3.jar
-        ]]></notes>
-    <packageUrl>pkg:maven/org.eclipse.angus/angus-activation@2.0.3</packageUrl>
-    <cve>CVE-2025-7962</cve>
-  </suppress>
 </suppressions>
