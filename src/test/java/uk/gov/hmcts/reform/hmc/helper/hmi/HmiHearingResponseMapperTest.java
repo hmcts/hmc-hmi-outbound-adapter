@@ -1,7 +1,5 @@
 package uk.gov.hmcts.reform.hmc.helper.hmi;
 
-
-import com.google.common.collect.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockitoAnnotations;
@@ -151,10 +149,10 @@ class HmiHearingResponseMapperTest {
         hearingEntity.setId(id);
         CaseHearingRequestEntity caseHearingRequestEntity = TestingUtil.caseHearingRequestEntity();
         caseHearingRequestEntity.setVersionNumber(version);
-        hearingEntity.setCaseHearingRequests(Lists.newArrayList(caseHearingRequestEntity));
+        hearingEntity.setCaseHearingRequests(List.of(caseHearingRequestEntity));
 
         HearingResponseEntity hearingResponseEntity = new HearingResponseEntity();
-        hearingEntity.setHearingResponses(Lists.newArrayList(hearingResponseEntity));
+        hearingEntity.setHearingResponses(List.of(hearingResponseEntity));
         hearingEntity.setStatus(status);
 
         return hearingEntity;

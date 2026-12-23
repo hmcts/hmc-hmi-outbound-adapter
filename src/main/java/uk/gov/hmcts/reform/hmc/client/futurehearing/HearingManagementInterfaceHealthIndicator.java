@@ -2,8 +2,8 @@ package uk.gov.hmcts.reform.hmc.client.futurehearing;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import uk.gov.hmcts.reform.hmc.errorhandling.HealthCheckException;
 import uk.gov.hmcts.reform.hmc.repository.FutureHearingRepository;
 

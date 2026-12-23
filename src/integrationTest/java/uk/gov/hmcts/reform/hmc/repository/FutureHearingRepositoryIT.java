@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.hmc.repository;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -9,9 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import uk.gov.hmcts.reform.hmc.BaseTest;
@@ -32,6 +32,10 @@ import uk.gov.hmcts.reform.hmc.errorhandling.ServerErrorException;
 
 import java.util.List;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -65,8 +69,8 @@ public class FutureHearingRepositoryIT extends BaseTest {
     private static final String HMI_REQUEST_URL_WITH_ID = "/hearings/" + CASE_LISTING_REQUEST_ID;
     private static final String HTML_INTERNAL_SERVER_ERROR =
         "<html><head><title>500 Internal Server Error</title></head></html>";
-    private static final ObjectMapper OBJECT_MAPPER = new Jackson2ObjectMapperBuilder()
-        .modules(new Jdk8Module())
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+        .addModule(new Jdk8Module())
         .build();
     private static final JsonNode data = OBJECT_MAPPER.convertValue("Test data", JsonNode.class);
     private static final String DELETE_HEARING_DATA_SCRIPT = "classpath:sql/delete-hearing-tables.sql";
@@ -253,9 +257,12 @@ public class FutureHearingRepositoryIT extends BaseTest {
         void shouldSuccessfullyRequestAHearing() {
             stubSuccessfullyReturnToken(TOKEN);
             stubSuccessfullyRequestHearing(TOKEN);
-            HearingManagementInterfaceResponse response = defaultFutureHearingRepository.createHearingRequest(data,
-                                                                              CASE_LISTING_REQUEST_ID);
+            JsonNode requestData = OBJECT_MAPPER.createObjectNode()
+                .put("caseListingRequestId", CASE_LISTING_REQUEST_ID);
+            HearingManagementInterfaceResponse response = defaultFutureHearingRepository
+                .createHearingRequest(requestData, CASE_LISTING_REQUEST_ID);
             assertEquals(202, response.getResponseCode());
+            verify(postRequestedFor(urlEqualTo(HMI_REQUEST_URL)).withRequestBody(equalToJson(requestData.toString())));
         }
 
         @Test

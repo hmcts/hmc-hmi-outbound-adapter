@@ -3,10 +3,10 @@ package uk.gov.hmcts.reform.hmc.config;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.hmc.BaseTest;
 import uk.gov.hmcts.reform.hmc.errorhandling.ServiceBusMessageErrorHandler;
@@ -26,8 +26,8 @@ import static uk.gov.hmcts.reform.hmc.WiremockFixtures.stubSuccessfullyReturnTok
 
 class MessageProcessorIT extends BaseTest {
 
-    private static final ObjectMapper OBJECT_MAPPER = new Jackson2ObjectMapperBuilder()
-        .modules(new Jdk8Module())
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+        .addModule(new Jdk8Module())
         .build();
     private static final JsonNode data = OBJECT_MAPPER.convertValue("Test data", JsonNode.class);
     private static final String TOKEN = "example-token";

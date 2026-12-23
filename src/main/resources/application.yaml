@@ -23,8 +23,12 @@ spring:
     import: "optional:configtree:/mnt/secrets/hmc/"
   application:
     name: HMC HMI Outbound Adapter
-  jackson:
+  # Keep the existing Jackson 2 JSON types and property naming for HTTP payloads.
+  jackson2:
     property-naming-strategy: SNAKE_CASE
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   cloud:
     discovery:
       client:
